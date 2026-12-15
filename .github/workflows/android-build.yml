@@ -2,10 +2,19 @@ name: CINE_FLOW Android APK Build
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cineflow-android-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -26,8 +35,9 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-36 platforms;android-36.1 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
 
-      - name: Accept Android SDK licenses and verify SDK packages via sdkmanager
+      - name: Accept Android SDK licenses and verify SDK packages
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -59,12 +69,13 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Ensure Gradle wrapper is ready and build Debug APK
+      - name: Fix Gradle wrapper permissions and build Debug APK
         shell: bash
         run: |
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
             gradle wrapper --gradle-version 9.3.1
           fi
+          sed -i 's/\r$//' ./gradlew || true
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
