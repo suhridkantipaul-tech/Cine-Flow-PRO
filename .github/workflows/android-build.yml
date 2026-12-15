@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout selected repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
@@ -22,10 +22,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK (without obsolete tools package)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 platforms;android-36.1 build-tools;36.0.0'
 
-      - name: Accept Android SDK licenses and install required platforms & build tools
+      - name: Accept Android SDK licenses and verify SDK packages via sdkmanager
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -35,8 +37,7 @@ jobs:
           fi
           echo "Using sdkmanager: $SDK_MANAGER"
           yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDK_MANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-          "$SDK_MANAGER" --install "platforms;android-36.1" || true
+          "$SDK_MANAGER" --install "platform-tools" "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0"
           "$SDK_MANAGER" --list_installed
 
       - name: Prepare debug signing keystore and environment file
@@ -67,7 +68,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Verify non-empty APK output exists
+      - name: Verify non-empty signed APK output exists
         shell: bash
         run: |
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
@@ -76,6 +77,8 @@ jobs:
             exit 1
           fi
           ls -lh "$APK_PATH"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          "$SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$APK_PATH"
 
       - name: Run CINE_FLOW engine unit tests
         shell: bash
