@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CINE_FLOW</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_portrait">Portrait</string>
+    <string name="nav_luts">LUT Studio</string>
+    <string name="nav_grade">Color Grade</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_settings">Settings</string>
+    <string name="permission_title">Camera &amp; Microphone Access</string>
+    <string name="permission_subtitle">CINE_FLOW requires direct Camera2 hardware and microphone access for live manual cinematography, real-time portrait depth processing, and synchronized audio capture.</string>
+    <string name="permission_grant">Enable Cinema Hardware</string>
+    <string name="permission_open_settings">Open App Settings</string>
+    <string name="rec_label">REC</string>
+    <string name="stby_label">STBY</string>
+    <string name="unsupported_label">UNSUPPORTED</string>
+</resources>
